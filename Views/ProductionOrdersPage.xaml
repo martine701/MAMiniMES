@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MAMiniMES.Views.ProductionOrdersPage"
+             xmlns:viewmodels="clr-namespace:MAMiniMES.ViewModels"
+             Title="Production Orders">
+    
+    <ContentPage.BindingContext>
+        <viewmodels:ProductionOrdersViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Search Bar -->
+        <SearchBar Grid.Row="0"
+           Placeholder="Search orders or products..."
+           Text="{Binding SearchText}"
+           Margin="10,5"/>
+        <!-- Filter Bar -->
+        <HorizontalStackLayout Grid.Row="1" Padding="10,0,10,5" Spacing="10">
+            <Label Text="Filter:" VerticalOptions="Center"/>
+            <Picker x:Name="StatusFilter" 
+                    SelectedItem="{Binding SelectedStatusFilter}"
+                    WidthRequest="150">
+                <Picker.Items>
+                    <x:String>All</x:String>
+                    <x:String>Pending</x:String>
+                    <x:String>InProgress</x:String>
+                    <x:String>Completed</x:String>
+                    <x:String>OnHold</x:String>
+                </Picker.Items>
+            </Picker>
+        </HorizontalStackLayout>
+
+        <!-- Orders List -->
+        <CollectionView Grid.Row="1" 
+                        ItemsSource="{Binding FilteredOrders}" 
+                        IsVisible="{Binding HasOrders}">
+            <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <SwipeView>
+                    <SwipeView.RightItems>
+                        <SwipeItems Mode="Reveal">
+                            <SwipeItem Text="View" 
+                               BackgroundColor="{StaticResource Primary}"
+                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ProductionOrdersViewModel}}, Path=ViewDetailsCommand}"
+                               CommandParameter="{Binding}"/>
+                            <SwipeItem Text="Complete" 
+                               BackgroundColor="#4CAF50"
+                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ProductionOrdersViewModel}}, Path=CompleteOrderCommand}"
+                               CommandParameter="{Binding}"/>
+                        </SwipeItems>
+                    </SwipeView.RightItems>
+                        <Frame Margin="10,5" Padding="15" BorderColor="#E0E0E0" CornerRadius="8">
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOrderTapped" />
+                            </Frame.GestureRecognizers>
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+
+                            <!-- Order Header -->
+                            <HorizontalStackLayout Grid.Row="0" Grid.ColumnSpan="2" Spacing="10">
+                                    <!-- Priority Indicator Dot -->
+                                    <Ellipse WidthRequest="12" 
+                                             HeightRequest="12" 
+                                             Fill="{Binding Priority, Converter={StaticResource PriorityColorConverter}}"
+                                             VerticalOptions="Center"
+                                             Margin="0,0,5,0"/>
+                                    <Label Text="{Binding OrderNumber}" 
+                                       FontSize="18" 
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}"/>
+                                <Frame Padding="5,2" 
+                                       BackgroundColor="{Binding Priority, Converter={StaticResource PriorityColorConverter}}"
+                                       CornerRadius="3">
+                                    <Label Text="{Binding Priority}" 
+                                           TextColor="White" 
+                                           FontSize="10"/>
+                                </Frame>
+                                <Frame Padding="5,2" 
+                                       BackgroundColor="{Binding Status, Converter={StaticResource OrderStatusColorConverter}}"
+                                       CornerRadius="3">
+                                    <Label Text="{Binding Status}" 
+                                           TextColor="White" 
+                                           FontSize="10"/>
+                                </Frame>
+                            </HorizontalStackLayout>
+
+                            <!-- Product Info -->
+                            <VerticalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Margin="0,5">
+                                <Label Text="{Binding ProductName}" FontSize="16" FontAttributes="Bold"/>
+                                <Label Text="{Binding ProductCode}" FontSize="12" TextColor="Gray"/>
+                            </VerticalStackLayout>
+
+                            <!-- Progress Bar -->
+                            <VerticalStackLayout Grid.Row="2" Grid.ColumnSpan="2" Margin="0,5">
+                                <Label Text="{Binding QuantityProduced, StringFormat='Progress: {0} / '}" FontSize="12">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Progress: "/>
+                                            <Span Text="{Binding QuantityProduced}"/>
+                                            <Span Text=" / "/>
+                                            <Span Text="{Binding QuantityOrdered}"/>
+                                            <Span Text=" ("/>
+                                            <Span Text="{Binding CompletionPercentage, StringFormat='{0:F1}%'}"/>
+                                            <Span Text=")"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <ProgressBar Progress="{Binding CompletionPercentage, Converter={StaticResource PercentToDecimalConverter}}" 
+                                             ProgressColor="{StaticResource Primary}"
+                                             HeightRequest="8"/>
+                            </VerticalStackLayout>
+
+                            <!-- Footer Info -->
+                            <Grid Grid.Row="3" Grid.ColumnSpan="2" ColumnDefinitions="*,*" Margin="0,5">
+                                <VerticalStackLayout Grid.Column="0">
+                                    <Label Text="{Binding WorkCenter, StringFormat='Work Center: {0}'}" FontSize="11"/>
+                                    <Label Text="{Binding AssignedOperator, StringFormat='Operator: {0}'}" FontSize="11"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                    <Label Text="{Binding YieldRate, StringFormat='Yield: {0:F1}%'}" FontSize="11" TextColor="#4CAF50"/>
+                                    <Label Text="{Binding QuantityRejected, StringFormat='Rejected: {0}'}" FontSize="11" TextColor="#F44336"/>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                        </Grid>
+                    </Frame>
+                </SwipeView>
+            </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <CollectionView ItemsSource="{Binding Order.Materials}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Padding="10" Margin="0,5" 
+                   BorderColor="{Binding RemainingPercentage, Converter={StaticResource StockLevelBorderConverter}}"
+                   BackgroundColor="{Binding RemainingPercentage, Converter={StaticResource StockLevelBackgroundConverter}}"
+                   CornerRadius="5">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <!-- Warning Icon -->
+                            <Label Grid.Column="0" 
+                           Text="⚠️" 
+                           FontSize="20"
+                           IsVisible="{Binding IsLowStock}"
+                           VerticalOptions="Center"/>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding MaterialName}" FontSize="14" FontAttributes="Bold"/>
+                                <Label Text="{Binding MaterialCode}" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding BatchNumber, StringFormat='Batch: {0}'}" FontSize="11" TextColor="Gray"/>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                <Label FontSize="14">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding QuantityConsumed}"/>
+                                            <Span Text=" / "/>
+                                            <Span Text="{Binding QuantityRequired}"/>
+                                            <Span Text=" "/>
+                                            <Span Text="{Binding Unit}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <ProgressBar Progress="{Binding ConsumptionPercentage}" 
+                                     ProgressColor="{Binding RemainingPercentage, Converter={StaticResource StockLevelColorConverter}}"
+                                     WidthRequest="100"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <VerticalStackLayout IsVisible="{Binding HasNoOrders}" 
+                     VerticalOptions="Center" 
+                     HorizontalOptions="Center"
+                     Padding="40">
+            <Label Text="📋" FontSize="64" HorizontalOptions="Center"/>
+            <Label Text="No Production Orders" 
+           FontSize="18" 
+           FontAttributes="Bold"
+           HorizontalOptions="Center"
+           Margin="0,10,0,5"/>
+            <Label Text="Production orders will appear here when available" 
+           FontSize="14"
+           TextColor="Gray"
+           HorizontalOptions="Center"
+           HorizontalTextAlignment="Center"/>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

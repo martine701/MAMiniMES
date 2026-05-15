@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:charts="clr-namespace:Microcharts.Maui;assembly=Microcharts.Maui"
+             x:Class="MAMiniMES.Views.ProductionOrderDetailPage"
+             xmlns:viewmodels="clr-namespace:MAMiniMES.ViewModels"
+             Title="Order Details">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Refresh" 
+                     Command="{Binding RefreshCommand}"
+                     IconImageSource="refresh.png" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="15" Spacing="15">
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsRunning="{Binding IsLoading}" 
+                              IsVisible="{Binding IsLoading}"
+                              Color="{StaticResource Primary}"
+                              HeightRequest="50"/>
+
+            <!-- Main Content (Hidden while loading) -->
+            <VerticalStackLayout Spacing="15" IsVisible="{Binding IsLoading, Converter={StaticResource InvertedBoolConverter}}">
+
+                <!-- Order Header Card -->
+                <Frame BackgroundColor="{StaticResource Primary}" 
+                       CornerRadius="10" 
+                       Padding="20"
+                       HasShadow="True">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="{Binding Order.OrderNumber}" 
+                               FontSize="24" 
+                               FontAttributes="Bold"
+                               TextColor="White"/>
+                        <Label Text="{Binding Order.ProductName}" 
+                               FontSize="18"
+                               TextColor="White"/>
+                        <Label Text="{Binding Order.ProductCode}" 
+                               FontSize="14"
+                               TextColor="#E0E0E0"/>
+                        <Frame Padding="8,4" 
+                               BackgroundColor="{Binding Order.Status, Converter={StaticResource OrderStatusColorConverter}}"
+                               CornerRadius="5"
+                               HorizontalOptions="Start"
+                               Margin="0,5,0,0">
+                            <Label Text="{Binding Order.Status}" 
+                                   TextColor="White" 
+                                   FontSize="12"
+                                   FontAttributes="Bold"/>
+                        </Frame>
+                    </VerticalStackLayout>
+                </Frame>
+                <!-- Status Timeline -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15" Margin="0,0,0,10">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Order Timeline" FontSize="16" FontAttributes="Bold"/>
+
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+
+                            <!-- Created -->
+                            <Ellipse Grid.Row="0" Grid.Column="0"
+                                     WidthRequest="16" HeightRequest="16"
+                                     Fill="#4CAF50"
+                                     VerticalOptions="Center"/>
+                                            <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                                                <Label Text="Order Created" FontSize="13" FontAttributes="Bold"/>
+                                                <Label Text="{Binding Order.PlannedStartDate, StringFormat='Planned: {0:MMM dd, HH:mm}'}" 
+                                       FontSize="11" TextColor="Gray"/>
+                            </VerticalStackLayout>
+
+                            <!-- Started -->
+                            <Ellipse Grid.Row="1" Grid.Column="0"
+                                     WidthRequest="16" HeightRequest="16"
+                                     Fill="{Binding Order.ActualStartDate, Converter={StaticResource NullToColorConverter}}"
+                                     VerticalOptions="Center"/>
+                                            <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                                                <Label Text="Production Started" FontSize="13" FontAttributes="Bold"/>
+                                                <Label Text="{Binding Order.ActualStartDate, StringFormat='Started: {0:MMM dd, HH:mm}'}" 
+                                       FontSize="11" TextColor="Gray"/>
+                            </VerticalStackLayout>
+
+                            <!-- In Progress -->
+                            <Ellipse Grid.Row="2" Grid.Column="0"
+                                     WidthRequest="16" HeightRequest="16"
+                                     Fill="{Binding Order.QuantityProduced, Converter={StaticResource ProductionToColorConverter}}"
+                                     VerticalOptions="Center"/>
+                                            <VerticalStackLayout Grid.Row="2" Grid.Column="1">
+                                                <Label Text="In Production" FontSize="13" FontAttributes="Bold"/>
+                                                <Label Text="{Binding Order.QuantityProduced, StringFormat='{0} units produced'}" 
+                                       FontSize="11" TextColor="Gray"/>
+                            </VerticalStackLayout>
+
+                            <!-- Completed -->
+                            <Ellipse Grid.Row="3" Grid.Column="0"
+                                     WidthRequest="16" HeightRequest="16"
+                                     Fill="{Binding Order.Status, Converter={StaticResource CompletedStatusColorConverter}}"
+                                     VerticalOptions="Center"/>
+                            <VerticalStackLayout Grid.Row="3" Grid.Column="1">
+                                <Label Text="Order Completed" FontSize="13" FontAttributes="Bold"/>
+                                <Label Text="{Binding Order.ActualEndDate, StringFormat='Completed: {0:MMM dd, HH:mm}'}" 
+                       FontSize="11" TextColor="Gray"/>
+                            </VerticalStackLayout>
+
+                        </Grid>
+                    </VerticalStackLayout>
+                </Frame>
+                <!-- Progress Card -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Production Progress" 
+                               FontSize="18" 
+                               FontAttributes="Bold"/>
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Ordered" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.QuantityOrdered}" 
+                                       FontSize="20" 
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="Produced" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.QuantityProduced}" 
+                                       FontSize="20" 
+                                       FontAttributes="Bold"
+                                       TextColor="#4CAF50"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2">
+                                <Label Text="Rejected" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.QuantityRejected}" 
+                                       FontSize="20" 
+                                       FontAttributes="Bold"
+                                       TextColor="#F44336"/>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <ProgressBar Progress="{Binding Order.CompletionPercentage, Converter={StaticResource PercentToDecimalConverter}}" 
+                                     ProgressColor="{StaticResource Primary}"
+                                     HeightRequest="10"/>
+
+                        <Label Text="{Binding Order.CompletionPercentage, StringFormat='Progress: {0:F1}%'}" 
+                               FontSize="14"
+                               HorizontalOptions="Center"/>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,10,0,0">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Yield Rate" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.YieldRate, StringFormat='{0:F1}%'}" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#4CAF50"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="Good Parts" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.QuantityGood}" 
+                                       FontSize="16" 
+                                       FontAttributes="Bold"
+                                       TextColor="#4CAF50"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Schedule Information -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Schedule Information" 
+                               FontSize="18" 
+                               FontAttributes="Bold"/>
+
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+                            <Label Grid.Row="0" Grid.Column="0" Text="Planned Start:" FontSize="14" TextColor="Gray"/>
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Order.PlannedStartDate, StringFormat='{0:MMM dd, yyyy HH:mm}'}" FontSize="14"/>
+
+                            <Label Grid.Row="1" Grid.Column="0" Text="Planned End:" FontSize="14" TextColor="Gray"/>
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Order.PlannedEndDate, StringFormat='{0:MMM dd, yyyy HH:mm}'}" FontSize="14"/>
+
+                            <Label Grid.Row="2" Grid.Column="0" Text="Actual Start:" FontSize="14" TextColor="Gray"/>
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding Order.ActualStartDate, StringFormat='{0:MMM dd, yyyy HH:mm}'}" FontSize="14"/>
+
+                            <Label Grid.Row="3" Grid.Column="0" Text="Actual End:" FontSize="14" TextColor="Gray"/>
+                            <Label Grid.Row="3" Grid.Column="1" Text="{Binding Order.ActualEndDate, StringFormat='{0:MMM dd, yyyy HH:mm}'}" FontSize="14"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Frame>
+                <!-- Production Statistics Card -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15" BackgroundColor="#E3F2FD">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="📈 Production Statistics" 
+                               FontSize="18" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="15" RowSpacing="8">
+                            <!-- Remaining Quantity -->
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                                <Label Text="Remaining" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.RemainingQuantity}" 
+                                       FontSize="18" 
+                                       FontAttributes="Bold"
+                                       TextColor="#FF9800"/>
+                            </VerticalStackLayout>
+
+                            <!-- Production Rate -->
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                                <Label Text="Rate (units/hr)" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.ProductionRate, StringFormat='{0:F0}'}" 
+                                       FontSize="20" 
+                                       FontAttributes="Bold"
+                                       TextColor="#4CAF50"/>
+                            </VerticalStackLayout>
+
+                            <!-- Average Cycle Time -->
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                                <Label Text="Avg Cycle Time" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.AverageCycleTime, StringFormat='{0:F1} min'}" 
+                                        FontSize="20" 
+                                        FontAttributes="Bold"
+                                        TextColor="#2196F3"/>
+                            </VerticalStackLayout>
+
+                            <!-- Estimated Completion -->
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                                <Label Text="Est. Completion" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding Order.EstimatedCompletionTime, StringFormat='{0:HH:mm}'}" 
+                                       FontSize="18" 
+                                       FontAttributes="Bold"
+                                       TextColor="#2196F3"/>
+                            </VerticalStackLayout>
+
+                            <!-- Elapsed Time -->
+                            <VerticalStackLayout Grid.Row="2" Grid.ColumnSpan="2">
+                                <Label Text="Elapsed Time" FontSize="12" TextColor="Gray"/>
+                                <Label FontSize="16" FontAttributes="Bold" TextColor="#607D8B">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Order.ElapsedTime.Days, StringFormat='{0}d '}"/>
+                                            <Span Text="{Binding Order.ElapsedTime.Hours, StringFormat='{0}h '}"/>
+                                            <Span Text="{Binding Order.ElapsedTime.Minutes, StringFormat='{0}m'}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Work Center & Operator -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Assignment" 
+                               FontSize="18" 
+                               FontAttributes="Bold"/>
+
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+                            <Label Grid.Row="0" Grid.Column="0" Text="Work Center:" FontSize="14" TextColor="Gray"/>
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Order.WorkCenter}" FontSize="14" FontAttributes="Bold"/>
+
+                            <Label Grid.Row="1" Grid.Column="0" Text="Operator:" FontSize="14" TextColor="Gray"/>
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Order.AssignedOperator}" FontSize="14" FontAttributes="Bold"/>
+
+                            <Label Grid.Row="2" Grid.Column="0" Text="Priority:" FontSize="14" TextColor="Gray"/>
+                            <Frame Grid.Row="2" Grid.Column="1" 
+                                   Padding="5,2" 
+                                   BackgroundColor="{Binding Order.Priority, Converter={StaticResource PriorityColorConverter}}"
+                                   CornerRadius="3"
+                                   HorizontalOptions="Start">
+                                <Label Text="{Binding Order.Priority}" 
+                                       TextColor="White" 
+                                       FontSize="12"/>
+                            </Frame>
+                        </Grid>
+                        <!-- Change Operator Button -->
+                        <Button Text="👤 Change Operator"
+                                Clicked="OnChangeOperatorClicked"
+                                BackgroundColor="#607D8B"
+                                TextColor="White"
+                                FontSize="14"
+                                HeightRequest="45"
+                                CornerRadius="8"
+                                Margin="0,10,0,0"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Materials Consumption -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Materials" 
+                               FontSize="18" 
+                               FontAttributes="Bold"/>
+
+                        <CollectionView ItemsSource="{Binding Order.Materials}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" Padding="5" ColumnSpacing="10">
+                                        <VerticalStackLayout Grid.Column="0">
+                                            <Label Text="{Binding MaterialName}" FontSize="14" FontAttributes="Bold"/>
+                                            <Label Text="{Binding MaterialCode}" FontSize="12" TextColor="Gray"/>
+                                            <Label Text="{Binding BatchNumber, StringFormat='Batch: {0}'}" FontSize="11" TextColor="Gray"/>
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                            <Label FontSize="14">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="{Binding QuantityConsumed}"/>
+                                                        <Span Text=" / "/>
+                                                        <Span Text="{Binding QuantityRequired}"/>
+                                                        <Span Text=" "/>
+                                                        <Span Text="{Binding Unit}"/>
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <ProgressBar Progress="{Binding QuantityConsumed, Converter={StaticResource MaterialProgressConverter}}" 
+                                                         ProgressColor="#4CAF50"
+                                                         WidthRequest="100"/>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Quality Checks -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" 
+                                   Text="Quality Checks" 
+                                   FontSize="18" 
+                                   FontAttributes="Bold"/>
+                            <Button Grid.Column="1"
+                                    Text="+ Add"
+                                    Clicked="OnAddQualityCheckClicked"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    TextColor="White"
+                                    FontSize="12"
+                                    Padding="10,5"
+                                    CornerRadius="5"/>
+                        </Grid>
+
+                        <CollectionView ItemsSource="{Binding Order.QualityChecks}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Frame Padding="10" Margin="0,5" BorderColor="#E0E0E0" CornerRadius="5">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                            <BoxView Grid.Column="0"
+                                                     WidthRequest="5"
+                                                     CornerRadius="2"
+                                                     Color="{Binding Result, Converter={StaticResource QualityResultColorConverter}}"/>
+                                            <VerticalStackLayout Grid.Column="1">
+                                                <Label Text="{Binding CheckType}" FontSize="14" FontAttributes="Bold"/>
+                                                <Label Text="{Binding CheckDateTime, StringFormat='{0:MMM dd, HH:mm}'}" FontSize="11" TextColor="Gray"/>
+                                                <Label Text="{Binding Inspector, StringFormat='By: {0}'}" FontSize="11" TextColor="Gray"/>
+                                                <Label Text="{Binding Notes}" FontSize="11" TextColor="Gray" IsVisible="{Binding Notes, Converter={StaticResource StringNotEmptyConverter}}"/>
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" 
+                                                   Text="{Binding Result}" 
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{Binding Result, Converter={StaticResource QualityResultColorConverter}}"
+                                                   VerticalOptions="Center"/>
+                                        </Grid>
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15" Margin="0,0,0,10" 
+                       IsVisible="{Binding Order.QualityChecks.Count, Converter={StaticResource GreaterThanZeroConverter}}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="📊 Quality Results Summary" 
+                               FontSize="18" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+
+                        <charts:ChartView Chart="{Binding QualityChart}"
+                          HeightRequest="180"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Export Options - Add before Action Buttons -->
+                <Label Text="Export &amp; Share" FontSize="18" FontAttributes="Bold" Margin="0,10,0,5"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Text="📄 Export PDF"
+                            Clicked="OnExportPdfClicked"
+                            BackgroundColor="#D32F2F"
+                            TextColor="White"
+                            FontSize="14"
+                            HeightRequest="50"/>
+                    <Button Grid.Column="1"
+                            Text="📊 Export Excel"
+                            Clicked="OnExportExcelClicked"
+                            BackgroundColor="#388E3C"
+                            TextColor="White"
+                            FontSize="14"
+                            HeightRequest="50"/>
+                </Grid>
+
+                <!-- Action Buttons -->
+                <VerticalStackLayout Spacing="10" Margin="0,10,0,20">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <!-- Top Row: Quick Report Button -->
+                        <Button Grid.Column="0"
+                                Text="⚡ Quick Report"
+                                Clicked="OnQuickReportClicked"
+                                BackgroundColor="#FF9800"
+                                TextColor="White"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                HeightRequest="55"
+                                CornerRadius="10"/>
+                    <!-- Bottom Row: Report Production & Status Action -->
+                    
+                        <Button Grid.Column="1"
+                                Text="📊 Report Production"
+                                Clicked="OnReportProductionClicked"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                FontSize="14"
+                                HeightRequest="60"/>
+                        <Button Grid.Column="2"
+                                Text="{Binding Order.Status, Converter={StaticResource OrderActionButtonTextConverter}}"
+                                Command="{Binding StartOrderCommand}"
+                                BackgroundColor="#2196F3"
+                                TextColor="White"
+                                FontSize="14"
+                                HeightRequest="60"
+                                IsVisible="{Binding Order.Status, Converter={StaticResource OrderActionButtonVisibleConverter}}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

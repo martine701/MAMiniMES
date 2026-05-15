@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MAMiniMES.Views.WorkCentersPage"
+             xmlns:viewmodels="clr-namespace:MAMiniMES.ViewModels"
+             Title="Work Centers">
+    
+    <ContentPage.BindingContext>
+        <viewmodels:WorkCentersViewModel />
+    </ContentPage.BindingContext>
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="15" Spacing="15">
+                
+                <!-- Header -->
+                <Label Text="Equipment Status &amp; OEE" 
+                       FontSize="20" 
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}"/>
+
+                <!-- Work Centers List -->
+                <CollectionView ItemsSource="{Binding WorkCenters}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Margin="0,5" Padding="15" BorderColor="#E0E0E0" CornerRadius="10" HasShadow="True">
+                                <VerticalStackLayout Spacing="12">
+                                    
+                                    <!-- Header -->
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <BoxView Grid.Column="0" 
+                                                 WidthRequest="8" 
+                                                 HeightRequest="50" 
+                                                 CornerRadius="4"
+                                                 Color="{Binding Status, Converter={StaticResource StatusColorConverter}}"/>
+                                        <VerticalStackLayout Grid.Column="1">
+                                            <Label Text="{Binding Name}" 
+                                                   FontAttributes="Bold" 
+                                                   FontSize="18"/>
+                                            <Label Text="{Binding Code}" 
+                                                   FontSize="13" 
+                                                   TextColor="Gray"/>
+                                        </VerticalStackLayout>
+                                        <Frame Grid.Column="2" 
+                                               Padding="8,4" 
+                                               BackgroundColor="{Binding Status, Converter={StaticResource StatusColorConverter}}"
+                                               CornerRadius="5">
+                                            <Label Text="{Binding Status}" 
+                                                   TextColor="White" 
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"/>
+                                        </Frame>
+                                    </Grid>
+
+                                    <!-- Current Info -->
+                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+                                        <Label Grid.Row="0" Grid.Column="0" Text="Operator:" FontSize="13" TextColor="Gray"/>
+                                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding CurrentOperator}" FontSize="13" FontAttributes="Bold"/>
+                                        
+                                        <Label Grid.Row="1" Grid.Column="0" Text="Current Order:" FontSize="13" TextColor="Gray"/>
+                                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding CurrentOrder}" FontSize="13" FontAttributes="Bold"/>
+                                    </Grid>
+
+                                    <!-- OEE Metrics -->
+                                    <Frame BackgroundColor="#F5F5F5" Padding="12" CornerRadius="8">
+                                        <VerticalStackLayout Spacing="8">
+                                            <Label Text="OEE Metrics" FontSize="14" FontAttributes="Bold"/>
+                                            
+                                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="5">
+                                                <VerticalStackLayout Grid.Column="0">
+                                                    <Label Text="OEE" FontSize="11" TextColor="Gray" HorizontalOptions="Center"/>
+                                                    <Label Text="{Binding OEE, StringFormat='{0:F1}%'}" 
+                                                           FontSize="16" 
+                                                           FontAttributes="Bold"
+                                                           TextColor="{Binding OEE, Converter={StaticResource OEEColorConverter}}"
+                                                           HorizontalOptions="Center"/>
+                                                </VerticalStackLayout>
+                                                
+                                                <VerticalStackLayout Grid.Column="1">
+                                                    <Label Text="Avail" FontSize="11" TextColor="Gray" HorizontalOptions="Center"/>
+                                                    <Label Text="{Binding Availability, StringFormat='{0:F0}%'}" 
+                                                           FontSize="14" 
+                                                           FontAttributes="Bold"
+                                                           HorizontalOptions="Center"/>
+                                                </VerticalStackLayout>
+                                                
+                                                <VerticalStackLayout Grid.Column="2">
+                                                    <Label Text="Perf" FontSize="11" TextColor="Gray" HorizontalOptions="Center"/>
+                                                    <Label Text="{Binding Performance, StringFormat='{0:F0}%'}" 
+                                                           FontSize="14" 
+                                                           FontAttributes="Bold"
+                                                           HorizontalOptions="Center"/>
+                                                </VerticalStackLayout>
+                                                
+                                                <VerticalStackLayout Grid.Column="3">
+                                                    <Label Text="Quality" FontSize="11" TextColor="Gray" HorizontalOptions="Center"/>
+                                                    <Label Text="{Binding Quality, StringFormat='{0:F0}%'}" 
+                                                           FontSize="14" 
+                                                           FontAttributes="Bold"
+                                                           HorizontalOptions="Center"/>
+                                                </VerticalStackLayout>
+                                            </Grid>
+
+                                            <!-- OEE Progress Bar -->
+                                            <ProgressBar Progress="{Binding OEE, Converter={StaticResource PercentToDecimalConverter}}" 
+                                                         ProgressColor="{Binding OEE, Converter={StaticResource OEEColorConverter}}"
+                                                         HeightRequest="8"/>
+                                        </VerticalStackLayout>
+                                    </Frame>
+
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:charts="clr-namespace:Microcharts.Maui;assembly=Microcharts.Maui"
+             x:Class="MAMiniMES.Views.DashboardPage"
+             xmlns:viewmodels="clr-namespace:MAMiniMES.ViewModels"
+             Title="MES Dashboard">
+
+    <ContentPage.BindingContext>
+        <viewmodels:DashboardViewModel />
+    </ContentPage.BindingContext>
+    <RefreshView IsRefreshing="{Binding IsRefreshing}"
+             Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="10" Spacing="15">
+
+                <!-- Header with Refresh -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Manufacturing Execution System" 
+                       FontSize="24" 
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}"/>
+                    <Button Grid.Column="1" 
+                        Text="↻ Refresh" 
+                        Command="{Binding RefreshCommand}"
+                        BackgroundColor="{StaticResource Primary}"/>
+                </Grid>
+
+                <!-- KPI Cards -->
+                <Label Text="Key Performance Indicators" FontSize="18" FontAttributes="Bold" Margin="0,10,0,5"/>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+
+                    <!-- Active Orders Card -->
+                    <Frame Grid.Row="0" Grid.Column="0" BackgroundColor="#4CAF50" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="Active Orders" TextColor="White" FontSize="12"/>
+                            <Label Text="{Binding ActiveOrdersCount}" TextColor="White" FontSize="32" FontAttributes="Bold"/>
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <!-- Average OEE Card -->
+                    <Frame Grid.Row="0" Grid.Column="1" BackgroundColor="#2196F3" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="Avg OEE" TextColor="White" FontSize="12"/>
+                            <Label Text="{Binding AverageOEE, StringFormat='{0:F1}%'}" TextColor="White" FontSize="32" FontAttributes="Bold"/>
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <!-- Production Today Card -->
+                    <Frame Grid.Row="1" Grid.Column="0" BackgroundColor="#FF9800" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="Produced Today" TextColor="White" FontSize="12"/>
+                            <Label Text="{Binding TotalProducedToday}" TextColor="White" FontSize="32" FontAttributes="Bold"/>
+                        </VerticalStackLayout>
+                    </Frame>
+
+                    <!-- Yield Rate Card -->
+                    <Frame Grid.Row="1" Grid.Column="1" BackgroundColor="#9C27B0" CornerRadius="10" Padding="15">
+                        <VerticalStackLayout>
+                            <Label Text="Avg Yield" TextColor="White" FontSize="12"/>
+                            <Label Text="{Binding AverageYield, StringFormat='{0:F1}%'}" TextColor="White" FontSize="32" FontAttributes="Bold"/>
+                        </VerticalStackLayout>
+                    </Frame>
+                </Grid>
+
+                <!-- Production Trend Chart -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15" Margin="0,10,0,0">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="📈 Production Trend (Last 7 Days)" 
+                               FontSize="18" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+
+                        <charts:ChartView Chart="{Binding ProductionChart}"
+                                          HeightRequest="250"
+                                          />  
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- OEE Breakdown Chart -->
+                <Frame BorderColor="#E0E0E0" CornerRadius="10" Padding="15" Margin="0,10,0,0">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="⚙️ OEE Breakdown" 
+                               FontSize="18" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+
+                        <charts:ChartView Chart="{Binding OeeChart}"
+                                          HeightRequest="200"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Warning Banners -->
+                <Frame BackgroundColor="#FFEBEE" BorderColor="#F44336" Padding="12" CornerRadius="8" 
+                        IsVisible="{Binding HasLateOrders}">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="⚠️" FontSize="24" VerticalOptions="Center"/>
+                        <VerticalStackLayout>
+                            <Label Text="Late Orders Alert" FontSize="14" FontAttributes="Bold" TextColor="#D32F2F"/>
+                            <Label Text="{Binding LateOrdersCount, StringFormat='{0} order(s) behind schedule'}" 
+                   FontSize="12" TextColor="#D32F2F"/>
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Frame>
+
+                <!-- Navigation Buttons -->
+                <Label Text="Quick Access" FontSize="18" FontAttributes="Bold" Margin="0,10,0,5"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="10">
+                    <Button Grid.Column="0" 
+                        Text="📋 Production Orders" 
+                        Command="{Binding NavigateToOrdersCommand}"
+                        BackgroundColor="#01579B"
+                        TextColor="White"
+                        HeightRequest="60"/>
+                    <Button Grid.Column="1" 
+                        Text="⚙️ Work Centers" 
+                        Command="{Binding NavigateToWorkCentersCommand}"
+                        BackgroundColor="#01579B"
+                        TextColor="White"
+                        HeightRequest="60"/>
+                </Grid>
+
+                <!-- Real-Time Clock Section -->
+                <Frame BackgroundColor="{StaticResource Primary}" Padding="15" CornerRadius="10" Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="{Binding CurrentDateTime, StringFormat='{0:dddd, MMMM dd, yyyy}'}" 
+                                   TextColor="White" 
+                                   FontSize="14"/>
+                                            <Label Text="{Binding CurrentShift}" 
+                                   TextColor="White" 
+                                   FontSize="12" 
+                                   Opacity="0.9"/>
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="{Binding CurrentDateTime, StringFormat='{0:HH:mm:ss}'}" 
+                               TextColor="White" 
+                               FontSize="32" 
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"/>
+                    </Grid>
+                </Frame>
+
+                <!-- Work Center Status -->
+                <Label Text="Work Center Status" FontSize="18" FontAttributes="Bold" Margin="0,10,0,5"/>
+                <CollectionView ItemsSource="{Binding WorkCenters}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Margin="0,5" Padding="10" BorderColor="#E0E0E0" CornerRadius="5" HasShadow="True">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <!-- Status Indicator -->
+                                    <BoxView Grid.Column="0" 
+                                             WidthRequest="10" 
+                                             HeightRequest="50" 
+                                             CornerRadius="5"
+                                             Color="{Binding Status, Converter={StaticResource StatusColorConverter}}"/>
+
+                                    <!-- Work Center Info -->
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label Text="{Binding Name}" 
+                                               FontAttributes="Bold" 
+                                               FontSize="16"
+                                               TextColor="{StaticResource Primary}"/>
+                                                        <Label Text="{Binding Code}" 
+                                               FontSize="12" 
+                                               TextColor="Gray"/>
+                                                        <Label Text="{Binding CurrentOperator, StringFormat='Operator: {0}'}" 
+                                               FontSize="12"/>
+                                    </VerticalStackLayout>
+
+                                    <!-- Status & OEE -->
+                                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                        <Label Text="{Binding Status}" 
+                                               FontSize="12" 
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="End"/>
+                                                        <Label Text="{Binding OEE, StringFormat='OEE: {0:F1}%'}" 
+                                               FontSize="12" 
+                                               TextColor="#4CAF50"
+                                               HorizontalOptions="End"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>
